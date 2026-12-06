@@ -6,6 +6,7 @@
 
 - данные - из S3
 - обработка признаков и модель - в одном sklearn Pipeline
+- обучение - в Docker
 
 ## Данные
 
@@ -40,6 +41,11 @@ CSV лежит в Yandex Object Storage:
 ├── 01_read_data.ipynb      # семинар 1: чтение CSV из S3 и запасная локальная копия
 ├── 02_training.ipynb       # обучение модели и метрики
 ├── 03_pipeline.ipynb       # sklearn Pipeline, сохранение и загрузка model.pkl
+├── src/
+│   └── train.py            # обучение для Docker: S3 -> Pipeline -> model.pkl
+├── docker/
+│   └── train.Dockerfile    # образ для обучения
+├── compose.yaml            # сервис train и volume для модели
 ├── requirements.txt
 ├── .env.example            # шаблон переменных для S3
 └── README.md
@@ -58,6 +64,8 @@ cp .env.example .env
 | `AWS_ACCESS_KEY_ID` | идентификатор ключа (`KEY_ID` в `secretkeys.py`) |
 | `AWS_SECRET_ACCESS_KEY` | секретный ключ (`ACCESS_KEY` в `secretkeys.py`) |
 | `S3_ENDPOINT_URL` | `https://storage.yandexcloud.net` |
+| `S3_BUCKET` | `mlops26-course-bucket` |
+| `S3_KEY` | `prepared/listings.csv` |
 
 `01_read_data.ipynb` сделан по шаблону семинара, поэтому берет ключи из `secretkeys.py`
 
@@ -103,3 +111,15 @@ os.environ["AWS_SECRET_ACCESS_KEY"] = userdata.get("AWS_SECRET_ACCESS_KEY")
 ```
 
 - для `01_read_data.ipynb` вместо Secrets загрузить в Files `secretkeys.py`, а `train.csv` положить в папку `data`
+
+## Docker
+
+Нужны Docker с Compose v2 и `.env`:
+
+```bash
+docker compose up --build
+```
+
+`train` читает данные из S3, обучает Pipeline, печатает метрики, сохраняет `model.pkl` в volume `models` и завершается
+
+Без Docker обучение запускается так: `python src/train.py`, модель сохранится в `models/model.pkl`
