@@ -5,7 +5,7 @@
 Модель предсказывает цену аренды за ночь по объявлениям Inside Airbnb в Лондоне:
 
 - данные - из S3
-- обучение и метрики - в ноутбуке
+- обработка признаков и модель - в одном sklearn Pipeline
 
 ## Данные
 
@@ -39,6 +39,7 @@ CSV лежит в Yandex Object Storage:
 .
 ├── 01_read_data.ipynb      # семинар 1: чтение CSV из S3 и запасная локальная копия
 ├── 02_training.ipynb       # обучение модели и метрики
+├── 03_pipeline.ipynb       # sklearn Pipeline, сохранение и загрузка model.pkl
 ├── requirements.txt
 ├── .env.example            # шаблон переменных для S3
 └── README.md
@@ -75,6 +76,7 @@ python -m ipykernel install --user --name mlops26
 
 1. `01_read_data.ipynb` - чтение CSV из S3, а если S3 недоступен - из локальной копии `data/train.csv`
 2. `02_training.ipynb` - данные, разбиение по снимкам, обработка признаков, обучение и метрики
+3. `03_pipeline.ipynb` - то же в одном sklearn Pipeline, сохранение в `models/model.pkl` и предсказание после загрузки
 
 Результат модели, обученной на марте:
 
