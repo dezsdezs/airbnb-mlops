@@ -6,7 +6,7 @@
 
 - данные - из S3
 - обработка признаков и модель - в одном sklearn Pipeline
-- обучение - в Docker
+- обучение и API - в Docker
 
 ## Данные
 
@@ -42,10 +42,12 @@ CSV лежит в Yandex Object Storage:
 ├── 02_training.ipynb       # обучение модели и метрики
 ├── 03_pipeline.ipynb       # sklearn Pipeline, сохранение и загрузка model.pkl
 ├── src/
-│   └── train.py            # обучение для Docker: S3 -> Pipeline -> model.pkl
+│   ├── train.py            # обучение для Docker: S3 -> Pipeline -> model.pkl
+│   └── api.py              # FastAPI: POST /predict
 ├── docker/
-│   └── train.Dockerfile    # образ для обучения
-├── compose.yaml            # сервис train и volume для модели
+│   ├── train.Dockerfile    # образ для обучения
+│   └── api.Dockerfile      # образ для API
+├── compose.yaml            # сервисы train и api с общим volume
 ├── requirements.txt
 ├── .env.example            # шаблон переменных для S3
 └── README.md
@@ -120,6 +122,37 @@ os.environ["AWS_SECRET_ACCESS_KEY"] = userdata.get("AWS_SECRET_ACCESS_KEY")
 docker compose up --build
 ```
 
-`train` читает данные из S3, обучает Pipeline, печатает метрики, сохраняет `model.pkl` в volume `models` и завершается
+- сначала `train`: читает данные из S3, обучает Pipeline, печатает метрики, сохраняет `model.pkl` в volume `models` и завершается
+- после него `api`: загружает `model.pkl` из того же volume и слушает порт 8000
+
+Пример запроса из другого терминала:
+
+```bash
+curl -X POST http://localhost:8000/predict \
+  -H "Content-Type: application/json" \
+  -d '{"latitude": 51.5136, "longitude": -0.1277, "accommodates": 4, "bathrooms": 1, "bedrooms": 2, "beds": 2, "minimum_nights": 2, "neighbourhood_cleansed": "Camden", "property_type": "Entire rental unit", "room_type": "Entire home/apt"}'
+```
+
+Ответ:
+
+```json
+{"price": 330.11}
+```
+
+`bathrooms`, `bedrooms`, `beds` и `minimum_nights` можно не передавать
+
+Остановить: `Ctrl+C`, потом `docker compose down` (с `-v` удалится и volume с моделью)
 
 Без Docker обучение запускается так: `python src/train.py`, модель сохранится в `models/model.pkl`
+
+## Ветки
+
+Каждая часть сделана в своей ветке и влита в `main` через Pull Request:
+
+| Ветка | Что добавлено |
+| --- | --- |
+| `seminar-1-data-loading` | `01_read_data.ipynb`, README, `.gitignore` |
+| `feature/training` | `02_training.ipynb`, `requirements.txt`, `.env.example` |
+| `feature/pipeline` | `03_pipeline.ipynb`, сохранение `model.pkl` |
+| `feature/docker-batch` | `src/train.py`, `docker/train.Dockerfile`, сервис `train` в `compose.yaml` |
+| `feature/docker-api` | `src/api.py`, `docker/api.Dockerfile`, сервис `api` в `compose.yaml` |
