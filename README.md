@@ -45,6 +45,8 @@ CSV лежит в Yandex Object Storage:
 ├── src/
 │   ├── train.py            # обучение для Docker: S3 -> Pipeline -> model.pkl
 │   └── api.py              # FastAPI: POST /predict
+├── app.py                  # сравнение прогнозов в Streamlit
+├── predictions/            # прогнозы за июнь и сентябрь
 ├── .github/workflows/tests.yml  # запуск pytest в GitHub Actions
 ├── tests/                  # чтение данных, Pipeline и API
 ├── docker/
@@ -191,6 +193,23 @@ pytest
 
 [История запусков](https://github.com/dezsdezs/airbnb-mlops/actions/workflows/tests.yml)
 
+### Streamlit
+
+```bash
+pip install -r requirements-study.txt
+streamlit run app.py
+```
+
+По умолчанию приложение открывает `predictions/june.csv` и `predictions/september.csv`. Их создает последняя ячейка `04_mlflow.ipynb`. Готовые файлы есть в репозитории, поэтому можно сразу запустить приложение без S3 и API
+
+Чтобы сравнить другие выборки, в разделе «Загрузить свои прогнозы» можно заменить один или оба CSV. В колонке `prediction` должна быть цена за ночь в фунтах
+
+- В таблице показаны число объявлений, средняя цена, медиана и 90-й перцентиль
+- На первом графике сравниваю доли объявлений в одинаковых ценовых интервалах, так как размеры выборок разные
+- На втором смотрю, насколько изменились цены по перцентилям. Положительное значение означает, что во второй выборке цена выше
+
+В сентябре медиана прогноза составила 171,07 £, в июне 169,58 £. Доля прогнозов от 500 £ в обоих месяцах около 5%
+
 ## Ветки
 
 Для каждой части использую отдельную ветку и Pull Request в `main`
@@ -205,3 +224,4 @@ pytest
 | `feature/mlflow` | `04_mlflow.ipynb`, сравнение моделей |
 | `feature/tests` | Тесты данных, Pipeline и API |
 | `feature/ci` | Запуск тестов в GitHub Actions |
+| `feature/streamlit` | `app.py` и два CSV с прогнозами |
