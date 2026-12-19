@@ -45,6 +45,7 @@ CSV лежит в Yandex Object Storage:
 ├── src/
 │   ├── train.py            # обучение для Docker: S3 -> Pipeline -> model.pkl
 │   └── api.py              # FastAPI: POST /predict
+├── .github/workflows/tests.yml  # запуск pytest в GitHub Actions
 ├── tests/                  # чтение данных, Pipeline и API
 ├── docker/
 │   ├── train.Dockerfile    # образ для обучения
@@ -184,6 +185,12 @@ pytest
 
 Для тестов использую несколько объявлений. Ответ S3 подменяю через `mock`, запрос к API отправляю через `TestClient`. Ключи и запущенные контейнеры не нужны
 
+### GitHub Actions
+
+При каждом `push` и `pull_request` GitHub Actions устанавливает Python 3.12 и зависимости из `requirements-test.txt`, затем запускает `pytest`
+
+[История запусков](https://github.com/dezsdezs/airbnb-mlops/actions/workflows/tests.yml)
+
 ## Ветки
 
 Для каждой части использую отдельную ветку и Pull Request в `main`
@@ -197,3 +204,4 @@ pytest
 | `feature/docker-api` | `src/api.py`, `docker/api.Dockerfile`, сервис `api` в `compose.yaml` |
 | `feature/mlflow` | `04_mlflow.ipynb`, сравнение моделей |
 | `feature/tests` | Тесты данных, Pipeline и API |
+| `feature/ci` | Запуск тестов в GitHub Actions |
