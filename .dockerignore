@@ -9,3 +9,4 @@ __pycache__/
 *.ipynb
 mlruns/
 mlflow.db*
+.pytest_cache/

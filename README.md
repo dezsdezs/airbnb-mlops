@@ -45,12 +45,14 @@ CSV лежит в Yandex Object Storage:
 ├── src/
 │   ├── train.py            # обучение для Docker: S3 -> Pipeline -> model.pkl
 │   └── api.py              # FastAPI: POST /predict
+├── tests/                  # чтение данных, Pipeline и API
 ├── docker/
 │   ├── train.Dockerfile    # образ для обучения
 │   └── api.Dockerfile      # образ для API
 ├── compose.yaml            # сервисы train и api с общим volume
 ├── requirements.txt        # обучение и API
 ├── requirements-study.txt  # зависимости для ДЗ2
+├── requirements-test.txt   # зависимости для pytest
 ├── .env.example            # шаблон переменных для S3
 └── README.md
 ```
@@ -171,6 +173,17 @@ jupyter notebook 04_mlflow.ipynb
 
 MLflow хранит параметры и метрики в `mlflow.db`, а для каждого запуска сохраняет свой `model.pkl` в `mlruns/`. Отдельный сервер не нужен
 
+### Тесты
+
+```bash
+pip install -r requirements-test.txt
+pytest
+```
+
+Проверяю чтение CSV и разбиение по датам, обработку пропусков и новых категорий, число прогнозов, сохранение и загрузку модели, ответ `POST /predict`
+
+Для тестов использую несколько объявлений. Ответ S3 подменяю через `mock`, запрос к API отправляю через `TestClient`. Ключи и запущенные контейнеры не нужны
+
 ## Ветки
 
 Для каждой части использую отдельную ветку и Pull Request в `main`
@@ -183,3 +196,4 @@ MLflow хранит параметры и метрики в `mlflow.db`, а дл
 | `feature/docker-batch` | `src/train.py`, `docker/train.Dockerfile`, сервис `train` в `compose.yaml` |
 | `feature/docker-api` | `src/api.py`, `docker/api.Dockerfile`, сервис `api` в `compose.yaml` |
 | `feature/mlflow` | `04_mlflow.ipynb`, сравнение моделей |
+| `feature/tests` | Тесты данных, Pipeline и API |

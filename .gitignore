@@ -9,3 +9,4 @@ models/
 *.pkl
 mlruns/
 mlflow.db*
+.pytest_cache/
