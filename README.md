@@ -76,7 +76,7 @@ cp .env.example .env
 | `S3_BUCKET` | `mlops26-course-bucket` |
 | `S3_KEY` | `prepared/listings.csv` |
 
-`01_read_data.ipynb` сделан по шаблону семинара, поэтому берет ключи из `secretkeys.py`
+`01_read_data.ipynb` берет ключи из `secretkeys.py`
 
 ## Окружение
 
@@ -89,7 +89,7 @@ python -m ipykernel install --user --name mlops26
 
 ## Ноутбуки
 
-Обычно открываю их в Jupyter Notebook или Google Colab и запускаю ячейки по порядку сверху вниз:
+Ячейки запускаю сверху вниз
 
 1. `01_read_data.ipynb` - чтение CSV из S3, а если S3 недоступен - из локальной копии `data/train.csv`
 2. `02_training.ipynb` - данные, разбиение по снимкам, обработка признаков, обучение и метрики
@@ -108,7 +108,7 @@ python -m ipykernel install --user --name mlops26
 **Google Colab:**
 
 - открыть ноутбук прямо с GitHub, например `https://colab.research.google.com/github/dezsdezs/airbnb-mlops/blob/main/02_training.ipynb`
-- добавить ключи в Secrets (значок ключа слева): `AWS_ACCESS_KEY_ID` и `AWS_SECRET_ACCESS_KEY`
+- добавить в Secrets ключи `AWS_ACCESS_KEY_ID` и `AWS_SECRET_ACCESS_KEY`
 - первой ячейкой вставить:
 
 ```python
@@ -148,7 +148,7 @@ curl -X POST http://localhost:8000/predict \
 
 `bathrooms`, `bedrooms`, `beds` и `minimum_nights` можно не передавать
 
-Остановить: `Ctrl+C`, потом `docker compose down` (с `-v` удалится и volume с моделью)
+Для остановки нажать `Ctrl+C`, затем выполнить `docker compose down`
 
 Без Docker обучение запускается так: `python src/train.py`, модель сохранится в `models/model.pkl`
 
