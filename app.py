@@ -9,7 +9,7 @@ def read_predictions(file):
     try:
         df = pd.read_csv(file)
     except (ValueError, FileNotFoundError):
-        st.error("Не удалось прочитать CSV. Проверь файл и кодировку")
+        st.error("Не удалось прочитать CSV.")
         st.stop()
 
     if "prediction" not in df:
