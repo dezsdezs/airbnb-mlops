@@ -1,3 +1,4 @@
 -r requirements.txt
 mlflow==3.5.1
 SQLAlchemy==2.0.40
+streamlit==1.49.1

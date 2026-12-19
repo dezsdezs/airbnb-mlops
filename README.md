@@ -45,6 +45,8 @@ CSV лежит в Yandex Object Storage:
 ├── src/
 │   ├── train.py            # обучение для Docker: S3 -> Pipeline -> model.pkl
 │   └── api.py              # FastAPI: POST /predict
+├── app.py                  # сравнение прогнозов в Streamlit
+├── predictions/            # прогнозы за июнь и сентябрь
 ├── .github/workflows/tests.yml  # запуск pytest в GitHub Actions
 ├── tests/                  # чтение данных, Pipeline и API
 ├── docker/
@@ -74,7 +76,7 @@ cp .env.example .env
 | `S3_BUCKET` | `mlops26-course-bucket` |
 | `S3_KEY` | `prepared/listings.csv` |
 
-`01_read_data.ipynb` сделан по шаблону семинара, поэтому берет ключи из `secretkeys.py`
+`01_read_data.ipynb` берет ключи из `secretkeys.py`
 
 ## Окружение
 
@@ -87,7 +89,7 @@ python -m ipykernel install --user --name mlops26
 
 ## Ноутбуки
 
-Обычно открываю их в Jupyter Notebook или Google Colab и запускаю ячейки по порядку сверху вниз:
+Ячейки запускаю сверху вниз
 
 1. `01_read_data.ipynb` - чтение CSV из S3, а если S3 недоступен - из локальной копии `data/train.csv`
 2. `02_training.ipynb` - данные, разбиение по снимкам, обработка признаков, обучение и метрики
@@ -106,7 +108,7 @@ python -m ipykernel install --user --name mlops26
 **Google Colab:**
 
 - открыть ноутбук прямо с GitHub, например `https://colab.research.google.com/github/dezsdezs/airbnb-mlops/blob/main/02_training.ipynb`
-- добавить ключи в Secrets (значок ключа слева): `AWS_ACCESS_KEY_ID` и `AWS_SECRET_ACCESS_KEY`
+- добавить в Secrets ключи `AWS_ACCESS_KEY_ID` и `AWS_SECRET_ACCESS_KEY`
 - первой ячейкой вставить:
 
 ```python
@@ -146,33 +148,33 @@ curl -X POST http://localhost:8000/predict \
 
 `bathrooms`, `bedrooms`, `beds` и `minimum_nights` можно не передавать
 
-Остановить: `Ctrl+C`, потом `docker compose down` (с `-v` удалится и volume с моделью)
+Для остановки нажать `Ctrl+C`, затем выполнить `docker compose down`
 
 Без Docker обучение запускается так: `python src/train.py`, модель сохранится в `models/model.pkl`
 
 ## ДЗ2
 
-### MLflow
+Все команды запускаю из корня проекта в окружении `mlops26`
 
-Из корня проекта в окружении `mlops26`:
+### MLflow
 
 ```bash
 pip install -r requirements-study.txt
 jupyter notebook 04_mlflow.ipynb
 ```
 
-Запускаю ячейки сверху вниз. Ноутбук читает локальную копию `data/listings.csv`, если она есть. Иначе берет данные из S3 по настройкам из `.env`
+Ноутбук читает `data/listings.csv`. Если файла нет, загружает данные из S3 по настройкам из `.env`
 
-Сравниваю два значения `max_leaf_nodes`. Обе модели обучены на марте, выбираю по MAE на июне
+Сравнил два значения `max_leaf_nodes`. Обе модели обучил на данных за март
 
 | Макс. листьев | MAE на июне, £ | MAE на сентябре, £ | MAPE на сентябре | RMSLE на сентябре |
 | --- | ---: | ---: | ---: | ---: |
 | 31 | 89,15 | 82,47 | 28,34% | 0,403 |
 | 15 | 92,53 | 85,01 | 29,09% | 0,417 |
 
-Оставил модель из ДЗ1 с ограничением в 31 лист. На июне у нее меньше MAE, на сентябре ниже все три ошибки
+По MAE за июнь выбрал модель из ДЗ1 с ограничением в 31 лист. В сентябре у нее ниже все три ошибки
 
-MLflow хранит параметры и метрики в `mlflow.db`, а для каждого запуска сохраняет свой `model.pkl` в `mlruns/`. Отдельный сервер не нужен
+MLflow хранит параметры и метрики в `mlflow.db`. Для каждого запуска в `mlruns/` сохраняется свой `model.pkl`
 
 ### Тесты
 
@@ -181,15 +183,24 @@ pip install -r requirements-test.txt
 pytest
 ```
 
-Проверяю чтение CSV и разбиение по датам, обработку пропусков и новых категорий, число прогнозов, сохранение и загрузку модели, ответ `POST /predict`
-
-Для тестов использую несколько объявлений. Ответ S3 подменяю через `mock`, запрос к API отправляю через `TestClient`. Ключи и запущенные контейнеры не нужны
+Тесты проверяют подготовку данных, работу Pipeline, сохранение и загрузку модели и ответ `POST /predict`. Доступ к S3 и Docker не нужны
 
 ### GitHub Actions
 
-При каждом `push` и `pull_request` GitHub Actions устанавливает Python 3.12 и зависимости из `requirements-test.txt`, затем запускает `pytest`
+При `push` и `pull_request` GitHub Actions запускает `pytest` на Python 3.12
 
 [История запусков](https://github.com/dezsdezs/airbnb-mlops/actions/workflows/tests.yml)
+
+### Streamlit
+
+```bash
+pip install -r requirements-study.txt
+streamlit run app.py
+```
+
+Приложение сравнивает распределения прогнозов за июнь и сентябрь. Файлы `predictions/june.csv` и `predictions/september.csv` уже есть в репозитории. Для запуска не нужны S3 и API
+
+В разделе «Загрузить свои прогнозы» можно заменить один или оба CSV. В каждом файле нужна колонка `prediction` с ценой за ночь в фунтах
 
 ## Ветки
 
@@ -205,3 +216,4 @@ pytest
 | `feature/mlflow` | `04_mlflow.ipynb`, сравнение моделей |
 | `feature/tests` | Тесты данных, Pipeline и API |
 | `feature/ci` | Запуск тестов в GitHub Actions |
+| `feature/streamlit` | `app.py` и два CSV с прогнозами |
