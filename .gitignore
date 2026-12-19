@@ -7,3 +7,5 @@ data/
 secretkeys.py
 models/
 *.pkl
+mlruns/
+mlflow.db*
