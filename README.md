@@ -41,6 +41,7 @@ CSV лежит в Yandex Object Storage:
 ├── 01_read_data.ipynb      # семинар 1: чтение CSV из S3 и запасная локальная копия
 ├── 02_training.ipynb       # обучение модели и метрики
 ├── 03_pipeline.ipynb       # sklearn Pipeline, сохранение и загрузка model.pkl
+├── 04_mlflow.ipynb         # сравнение двух моделей в MLflow
 ├── src/
 │   ├── train.py            # обучение для Docker: S3 -> Pipeline -> model.pkl
 │   └── api.py              # FastAPI: POST /predict
@@ -48,7 +49,8 @@ CSV лежит в Yandex Object Storage:
 │   ├── train.Dockerfile    # образ для обучения
 │   └── api.Dockerfile      # образ для API
 ├── compose.yaml            # сервисы train и api с общим volume
-├── requirements.txt
+├── requirements.txt        # обучение и API
+├── requirements-study.txt  # зависимости для ДЗ2
 ├── .env.example            # шаблон переменных для S3
 └── README.md
 ```
@@ -145,9 +147,33 @@ curl -X POST http://localhost:8000/predict \
 
 Без Docker обучение запускается так: `python src/train.py`, модель сохранится в `models/model.pkl`
 
+## ДЗ2
+
+### MLflow
+
+Из корня проекта в окружении `mlops26`:
+
+```bash
+pip install -r requirements-study.txt
+jupyter notebook 04_mlflow.ipynb
+```
+
+Запускаю ячейки сверху вниз. Ноутбук читает локальную копию `data/listings.csv`, если она есть. Иначе берет данные из S3 по настройкам из `.env`
+
+Сравниваю два значения `max_leaf_nodes`. Обе модели обучены на марте, выбираю по MAE на июне
+
+| Макс. листьев | MAE на июне, £ | MAE на сентябре, £ | MAPE на сентябре | RMSLE на сентябре |
+| --- | ---: | ---: | ---: | ---: |
+| 31 | 89,15 | 82,47 | 28,34% | 0,403 |
+| 15 | 92,53 | 85,01 | 29,09% | 0,417 |
+
+Оставил модель из ДЗ1 с ограничением в 31 лист. На июне у нее меньше MAE, на сентябре ниже все три ошибки
+
+MLflow хранит параметры и метрики в `mlflow.db`, а для каждого запуска сохраняет свой `model.pkl` в `mlruns/`. Отдельный сервер не нужен
+
 ## Ветки
 
-Каждая часть сделана в своей ветке и влита в `main` через Pull Request:
+Для каждой части использую отдельную ветку и Pull Request в `main`
 
 | Ветка | Что добавлено |
 | --- | --- |
@@ -156,3 +182,4 @@ curl -X POST http://localhost:8000/predict \
 | `feature/pipeline` | `03_pipeline.ipynb`, сохранение `model.pkl` |
 | `feature/docker-batch` | `src/train.py`, `docker/train.Dockerfile`, сервис `train` в `compose.yaml` |
 | `feature/docker-api` | `src/api.py`, `docker/api.Dockerfile`, сервис `api` в `compose.yaml` |
+| `feature/mlflow` | `04_mlflow.ipynb`, сравнение моделей |
